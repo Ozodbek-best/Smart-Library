@@ -1,0 +1,72 @@
+test_01_password (test_system.TestSystem.test_01_password) ... ok
+test_02_search (test_system.TestSystem.test_02_search) ... 127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/books?q=Otkan%20kunlar HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/books?q=%D0%8E%D1%82%D0%BA%D0%B0%D0%BD%20%D0%BA%D1%83%D0%BD%D0%BB%D0%B0%D1%80 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/state HTTP/1.1" 401 -
+ok
+test_03_injection (test_system.TestSystem.test_03_injection) ... 127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/login HTTP/1.1" 401 -
+ok
+test_04_role_csrf (test_system.TestSystem.test_04_role_csrf) ... 127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/book HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/reserve HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/backup HTTP/1.1" 403 -
+ok
+test_05_circulation (test_system.TestSystem.test_05_circulation) ... 127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/me HTTP/1.1" 200 -
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d4abb50>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d365b70>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d365c60>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d365d50>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d365e40>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d365a80>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d366020>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d366110>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d3663e0>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d3664d0>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d3662f0>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/mnt/data/Kutubxona/app.py:62: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb30d366890>
+  cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/reserve HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/reserve HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/issue HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/issue HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/state HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/renew HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/renew HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/return HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/return HTTP/1.1" 200 -
+ok
+test_06_backup (test_system.TestSystem.test_06_backup) ... 127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "GET /api/me HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 04:41:38] "POST /api/backup HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.032s
+
+OK
