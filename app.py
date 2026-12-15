@@ -1,12 +1,20 @@
 import os, sqlite3, json, secrets, hashlib, hmac, re, unicodedata, difflib, threading, time, csv, io
 from pathlib import Path
+from contextlib import closing
 from datetime import date,timedelta
-from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer as _ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
 from http.cookies import SimpleCookie
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('LIBRARY_DATA',ROOT/'data')); DATA.mkdir(parents=True,exist_ok=True)
 DB=DATA/'library.db'
+
+# Wait for request workers to finish and release SQLite handles on Windows.
+class ThreadingHTTPServer(_ThreadingHTTPServer):
+ daemon_threads=False
+ block_on_close=True
+
+WINDOWS_CLEANUP_FIX=2
 def db():
  c=sqlite3.connect(DB,timeout=15); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON'); return c
 def password(p,s=None):
@@ -15,7 +23,7 @@ def verify(p,h): return hmac.compare_digest(password(p,h.split('$')[0]),h)
 def today(): return date.today().isoformat()
 def due(): return (date.today()+timedelta(days=14)).isoformat()
 def init():
- with db() as c:
+ with closing(db()) as c, c:
   c.executescript('''CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT NOT NULL,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL,role TEXT CHECK(role IN ('admin','operator','reader')) NOT NULL,email TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS books(id INTEGER PRIMARY KEY,title TEXT NOT NULL,author TEXT NOT NULL,genre TEXT NOT NULL,year INTEGER,publisher TEXT,isbn TEXT,keywords TEXT,description TEXT,ebook TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS copies(id INTEGER PRIMARY KEY,book_id INTEGER REFERENCES books(id),inventory TEXT UNIQUE,status TEXT DEFAULT 'available' CHECK(status IN ('available','loaned','withdrawn')),note TEXT DEFAULT '');
@@ -38,11 +46,17 @@ def catalog(c,q=''):
  return [r for r in rows if not q or q in norm(' '.join(str(r[k] or '') for k in ('title','author','genre','year','isbn','keywords'))) or any(difflib.SequenceMatcher(None,q,norm(r[k])).ratio()>.76 for k in ('title','author'))]
 def audit(c,u,a): c.execute('INSERT INTO audit(user_id,action) VALUES(?,?)',(u,a))
 def backup():
- folder=DATA/'backups'; folder.mkdir(exist_ok=True); dest=folder/('library-'+today()+'.db'); src=db(); dst=sqlite3.connect(dest); src.backup(dst); dst.close(); src.close(); return dest
+ folder=DATA/'backups'; folder.mkdir(exist_ok=True); dest=folder/('library-'+today()+'.db')
+ with closing(db()) as src, closing(sqlite3.connect(dest)) as dst:
+  src.backup(dst)
+ return dest
 class APIError(Exception):
  def __init__(self,msg,status=400): self.msg=msg; self.status=status
 class Handler(BaseHTTPRequestHandler):
  def reply(self,obj,status=200,extra=None):
+  # Defer API responses until the database context has exited.
+  self._pending_reply=(obj,status,extra)
+ def send_reply(self,obj,status=200,extra=None):
   raw=json.dumps(obj,ensure_ascii=False).encode(); self.send_response(status); self.send_header('Content-Type','application/json; charset=utf-8'); self.send_header('Content-Length',str(len(raw))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('X-Frame-Options','DENY');
   if extra:
    for k,v in extra.items(): self.send_header(k,v)
@@ -50,6 +64,11 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self): self.handle_request(False)
  def do_POST(self): self.handle_request(True)
  def handle_request(self,post):
+  self._pending_reply=None
+  self.process_request(post)
+  if self._pending_reply is not None:
+   self.send_reply(*self._pending_reply)
+ def process_request(self,post):
   path=urlparse(self.path).path
   if not post and path in ('/','/style.css','/app.js'):
    f=ROOT/'static'/({'/':'index.html'}.get(path,path[1:])); raw=f.read_bytes(); self.send_response(200); self.send_header('Content-Type',{'/':'text/html; charset=utf-8','/style.css':'text/css','/app.js':'text/javascript'}[path]); self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; frame-ancestors 'none'; object-src 'none'"); self.send_header('Content-Length',str(len(raw))); self.end_headers(); self.wfile.write(raw); return
@@ -57,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
    length=int(self.headers.get('Content-Length',0));
    if length>100000: raise APIError('So‘rov juda katta',413)
    d=json.loads(self.rfile.read(length)) if post and length else {}; q=parse_qs(urlparse(self.path).query)
-   with db() as c:
+   with closing(db()) as c, c:
     if post: c.execute('BEGIN IMMEDIATE')
     cookie=SimpleCookie(self.headers.get('Cookie','')); token=cookie['session'].value if 'session' in cookie else ''; u=c.execute('SELECT u.id,u.name,u.username,u.role,u.email,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE token=? AND expires>?',(token,int(time.time()))).fetchone()
     if path=='/api/login' and post:
@@ -129,3 +148,4 @@ def run():
   while True: time.sleep(86400); backup()
  threading.Thread(target=loop,daemon=True).start(); server=ThreadingHTTPServer(('127.0.0.1',int(os.environ.get('PORT','8000'))),Handler); print('Kutubxona: http://127.0.0.1:'+str(server.server_port),flush=True); server.serve_forever()
 if __name__=='__main__': run()
+
